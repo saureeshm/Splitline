@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splitline — Track pacing</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#171b19;background:#fafaf7;font:16px Arial,Helvetica,sans-serif}main,header{max-width:1320px;margin:auto;padding:0 4%}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:78px;border-bottom:1px solid #d8dad4}strong{font:bold italic 28px Arial;letter-spacing:-1.7px}i{display:inline-block;width:7px;height:19px;background:#e74c2c;transform:skew(-26deg);margin-right:3px}button,select{font:inherit;color:inherit;background:none;cursor:pointer;border:0;padding:0}button:hover{opacity:.75}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #4294ea;outline-offset:3px}h1,h2,p{margin:0}h1{font-size:clamp(34px,4vw,56px);letter-spacing:-.06em;font-weight:600}nav{margin:38px 0 26px}.events{display:flex;padding:4px;border:1px solid #ced0ca;border-radius:9px}.events button{padding:10px 18px;border-radius:6px;font-size:14px;font-weight:bold}.events [aria-pressed=true],.primary{background:#191d1b;color:white}.layout{display:grid;grid-template-columns:2.12fr 1fr;gap:38px}.stage{position:relative;overflow:hidden;background:#213e31;border-radius:13px;color:white;isolation:isolate;min-height:420px;display:grid;place-items:center}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}.watch{text-align:center;pointer-events:none}.watch b{display:block;font-size:clamp(36px,4.8vw,66px);font-weight:500;letter-spacing:-.055em;line-height:1.1}.watch small{opacity:.88;font-size:14px}.watch span{font-size:12px;text-transform:uppercase;letter-spacing:.16em}.top,.bottom{position:absolute;left:4%;right:4%;font-size:14px}.top{top:5%}.bottom{bottom:5%}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#dcff49;margin-right:7px}.white{background:white;margin-left:17px}.top select{color:white;background:#20392c;border:1px solid #ffffff60;border-radius:6px;padding:5px 10px}.bottom button{background:#ffffff17;padding:7px 12px;border-radius:6px}.bottom button[aria-pressed=true]{color:#dcff49}.bottom span{font-variant-numeric:tabular-nums}h2{font-size:25px;letter-spacing:-1px}.settings{display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:4px 0}.reset{font-size:14px;text-decoration:underline;text-underline-offset:3px;color:#555}label,.label{font-size:15px;font-weight:600}output,b,td{font-variant-numeric:tabular-nums}output{font-weight:bold;font-size:20px;letter-spacing:-.6px}output small{font-size:14px;font-weight:400;color:#515853}input{margin:12px 0 0;width:100%;accent-color:#222724;cursor:pointer;height:18px}.strategy{width:100%;border:1px solid #c7cbc6;border-radius:7px;background:transparent;padding:12px;margin-top:10px}select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%!important;background-size:5px 5px!important;background-repeat:no-repeat!important;padding-right:30px!important}p{font-size:15px;color:#525b55;line-height:1.48;margin-top:9px}.primary{width:100%;padding:16px;border-radius:8px;font-weight:bold}.primary span{font-size:13px;margin-right:8px}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:28px 0 36px;padding:23px 0;border-block:1px solid #cdd1ca}.stats div+div{border-left:1px solid #cdd1ca;padding-left:12%}.stats b{display:block;font-size:clamp(24px,3vw,40px);letter-spacing:-.05em;margin-top:6px;font-weight:500}.stats small{color:#56615a;font-size:14px}table{width:100%;border-collapse:collapse;text-align:right;margin:16px 0 32px}td,th{padding:13px 0;border-bottom:1px solid #dcdfda}th{font-size:14px;color:#535a55;font-weight:500}td:first-child,th:first-child{text-align:left}td:nth-child(2){width:36%}td div{height:8px;background:#e44f32;border-radius:1px}dialog{border:0;border-radius:14px;max-width:min(92%,510px);padding:30px}dialog::backdrop{background:#101912aa}dialog p{margin:18px 0;font-size:16px}footer{padding:25px 0 42px;font-size:14px;color:#545b56}#insight{max-width:680px;margin-bottom:22px}.hint{font-size:14px}#result{color:#16583b;font-weight:bold}
+@media(max-width:850px){.layout{grid-template-columns:1fr;gap:24px}.stage{min-height:0;aspect-ratio:1.65}.watch b{font-size:7vw}.settings{gap:17px}.stats{margin:22px 0}.watch small{font-size:13px}nav{margin:24px 0 18px}header{height:65px}.events button{padding:9px 12px}}
+@media(max-width:590px){main,header{padding:0 4.5%}nav{align-items:stretch;flex-direction:column;gap:17px}.events button{flex:1;padding:9px 3px}.stage{aspect-ratio:1.26}.top,.bottom{font-size:12px}.watch span{font-size:10px}.watch small{font-size:11px}.watch b{font-size:8.4vw}.stats small{font-size:12px}.stats div+div{padding-left:8%}.stats b{font-size:23px}td:nth-child(2){width:21%}td,th{font-size:14px}strong{font-size:24px}.hint{font-size:13px}h2{font-size:22px}}
+</style>
+<style>
+body{background:#f6f6f2;color:#151719}header,main{max-width:1240px}header{border:0;height:84px}strong{font-size:31px;letter-spacing:-2px}i{background:#254be4;border-radius:0;height:22px;width:6px}header div{display:flex;gap:27px}header button{font-size:15px;font-weight:500;color:#57595b;padding:9px 0}header button.active{border-bottom:2px solid #1a1c1f;color:black;font-weight:bold}button{touch-action:manipulation}
+[hidden]{display:none!important}.sheet{display:grid;grid-template-columns:1.45fr 1fr;gap:6%;margin:42px 0}.sheet h2,#timer h2{font-size:30px;letter-spacing:-1.3px}.sheet table{margin:20px 0 12px}.sheet th{font-size:14px}.sheet td{font-size:18px;padding:16px 0}.sheet td:nth-child(2){width:auto}.sheet td:last-child{font-weight:bold}.sheet tr:last-child td{color:#183cc9}.sheet tr.focus td{background:#e4eaff}.sheet button.link,footer button{text-decoration:underline;text-underline-offset:4px;font-size:14px}.sheet aside{border-left:1px solid #c9ccc9;padding-left:10%}.entries{display:flex;gap:14px;margin:22px 0}.entries label{flex:1;min-width:0}.entries select,.entries input{width:100%;height:48px;border:1px solid #b7bab9;border-radius:3px;background:transparent;padding:10px;margin-top:8px;font:18px Arial;color:#161819}#revision{font-size:19px;line-height:1.45;letter-spacing:-.4px;min-height:76px}#revision b{color:#163dca}.sheet .primary,#timer .primary{border-radius:4px;margin-top:19px}footer{border-top:1px solid #c9ccc9;margin-top:28px;padding-top:21px}footer a{color:inherit}#timer{margin-top:32px}.face{background:#141718;color:white;text-align:center;padding:38px 6%;margin:22px auto}.face b{display:block;font-size:clamp(64px,12vw,160px);letter-spacing:-.065em;font-weight:500;font-variant-numeric:tabular-nums}.face p{color:#d6ff5a;font-size:19px}.face button{background:#f5f6f2;color:black;font-weight:bold;padding:17px 0;flex:1;border-radius:3px}.face #mark{background:#d6ff5a}.face button:disabled{opacity:.45}.face .row{max-width:540px;margin:28px auto 0}#timer td:nth-child(2){width:auto}#timer .row button{font-size:16px}#timer #erase{color:#535657}#times{font-size:17px}.sheet p{max-width:420px}.sheet .row{flex-wrap:wrap}.hero input::selection{background:#7495ff}.hero input:focus-visible{outline:2px solid white}
+@media(max-width:760px){header{height:68px}header div{gap:14px}header button{font-size:14px}strong{font-size:24px}i{height:16px;width:4px;margin-right:2px}.sheet{grid-template-columns:1fr;gap:32px;margin:28px 0}.sheet aside{border:0;padding:0}.sheet h2,#timer h2{font-size:25px}.sheet td{font-size:16px}.sheet th{font-size:13px}footer{flex-wrap:wrap}.sheet table{margin-top:10px}.sheet td{padding:13px 0}}
+@media(max-width:390px){header div{gap:9px}header button{font-size:13px}strong{font-size:21px}}
+@media print{header div,footer,.hero canvas,.sheet aside,.sheet button,#timer,#sim{display:none!important}#planner{display:block!important}.hero,.hero input,.hero select,.hero p{color:black;background:white}.hero{padding:0}.hero input{font-size:60px}.sheet{display:block;margin-top:10px}.sheet td{padding:6px 0}body{background:white}}
+
+body{background:#fafaf7}main,header{max-width:1320px}header{height:78px;border-bottom:1px solid #d8dad4}strong{font-size:28px;letter-spacing:-1.7px}i{height:19px;background:#e74c2c}header button.active{border-color:#da492a}.sheet tr:last-child td,#revision b{color:#a1351b}.sheet tr.focus td{background:#f7e7dd}
+.controls,.controls .row,.controls label{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.controls{border-block:1px solid #cdd1ca;padding:22px 0}.controls select,.controls input{border:1px solid #c7cbc6;border-radius:7px;padding:12px;height:48px;background-color:transparent;width:auto;margin:0}.controls input{width:112px;font:bold 20px Arial}.controls p{margin:0;font-size:16px}#summary{margin-left:auto}#err{color:#a1351b}#err:empty{display:none}
+@media(max-width:650px){header{height:66px}strong{font-size:22px}i{height:15px}.controls,.controls .row,.controls label{gap:10px}.controls .row{width:100%}.controls select{flex:1;min-width:0;font-size:14px}.controls input{width:96px}.controls p{font-size:14px}#summary{margin-left:0}}
+@media print{#sim,header div,footer{display:none!important}.controls{padding:8px 0}}
+#adjust:disabled{opacity:.45;cursor:default}#exportSplits{background:#181c19;color:white;padding:12px 16px;border-radius:6px}#timer #backOne{font-size:14px;text-decoration:underline}#timer td{font-variant-numeric:tabular-nums}@media(max-width:480px){#timer td{font-size:13px}}
+#account a,.file{display:inline-block;background:#191d1b;color:white;padding:13px 18px;border-radius:6px;text-decoration:none;cursor:pointer;font-weight:500}.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;height:100%;margin:0}.file:focus-within{outline:3px solid #4382db}#runList{max-height:220px;overflow:auto}#runList button{display:block;padding:13px 0;text-align:left;border-bottom:1px solid #ccc;width:100%}#runInfo p{margin-bottom:14px}#importer hr{border:none;border-top:1px solid #ccc}#account{line-height:1.5}#importer p:empty{display:none}#importer hr{margin:20px 0}#importer h3{margin:0}#importer{max-height:88dvh}#importer .primary{margin-top:12px}@media(max-width:570px){.top>div{display:grid;grid-template-columns:auto 1fr;align-items:center;row-gap:3px}.top .white{margin-left:0}.top{top:3%}.settings h2{font-size:20px}.settings .row{gap:9px}.top .dot{width:9px;height:9px}}
+.tradeoffs{margin:0 0 42px}.tradeoffs>p{max-width:660px}.strategies{margin:18px 0;border-top:1px solid #cdd1ca}.strategyRow{width:100%;display:grid;grid-template-columns:21% 33% 1fr;gap:2%;align-items:center;text-align:left;padding:20px 8px;border-bottom:1px solid #cdd1ca}.strategyRow[aria-pressed=true]{background:#e7eee7;box-shadow:inset 3px 0 #295f47}.strategyRow:hover{background:#edf0ea;opacity:1}.strategyRow b{font-size:17px;display:block}.strategyRow span{line-height:1.45}.bars{display:grid;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}.half{display:grid;grid-template-columns:40px 1fr 58px;gap:7px;align-items:center}.half em{display:block;height:8px;background:#c74526}.half:last-child em{background:#275f46}.strategyRow small{display:block;color:#325642;margin-top:6px}.compareBody{font-size:15px}.compareBody span{display:block;margin-top:4px;color:#525b55}.tradeoffs .hint{line-height:1.5}@media(max-width:760px){.strategyRow{grid-template-columns:1fr;padding:18px 14px;gap:12px}.strategyRow small{float:right;margin:0}.strategyRow b{display:inline}.compareBody{font-size:16px}}
+#workshop{border-bottom:1px solid #cdd1ca;margin-bottom:36px;padding-bottom:28px}#workshop h3{font-size:20px;letter-spacing:-.6px;margin:0}#workshop p{font-size:16px}#progress{white-space:nowrap;font-size:14px}#workshop label{display:block;margin-top:18px}.practice{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:25px}.practice section+section{border-left:1px solid #cdd1ca;padding-left:10%}.practice output{white-space:nowrap;font-size:18px}.practice input{margin:0}.practice .row{margin:15px 0}#tryIt{padding:13px}#nextLesson{font-weight:bold;border-bottom:2px solid #d3482c;padding:8px 0}#prevLesson:disabled{opacity:.4}.barTrack{height:16px;background:#e6e7e0;position:relative;margin:25px 0 12px}#projection{display:block;height:100%;background:#296047}#goalMark{position:absolute;top:-6px;width:3px;height:28px;background:#e54920}#feedback{min-height:75px;color:#242922}#goalLabel{font-weight:bold;font-size:15px}footer{flex-wrap:wrap}
+@media(max-width:760px){.practice{grid-template-columns:1fr;gap:24px}.practice section+section{border:0;padding:0}#workshop h2{font-size:23px}}
+</style>
+<header><strong><i></i><i></i><i></i> Splitline</strong><div id=tabs><button class=active aria-current=page>Simulator</button><button>Race plan</button><button>Timer</button></div></header>
+<main>
+<section id=planner hidden>
+<h1 style="margin:32px 0 20px">Race plan</h1><div class=controls>
+<div class=row><select aria-label="Race distance" id=race><option value=400>400 m</option><option value=800>800 m</option><option value=1500>1500 m</option><option value=1600>1600 m</option><option selected value=1609.344>1 mile</option><option value=3200>3200 m</option><option value=5000>5 km</option></select>
+<select id=stylePlan aria-label="Pacing strategy"><option value=0>Even pace</option><option value=1>Faster finish</option><option value=-1>Faster start</option></select></div>
+<label for=goal>Goal time <input id=goal value="5:12" maxlength=8 spellcheck=false autocomplete=off></label>
+<p id=err role=alert></p><p id=summary></p></div>
+<div class=sheet><section><div class=row><h2>Target splits</h2><button class=link onclick="window.print()">Print pace sheet</button></div>
+<label id=lineLabel style="display:block;margin-top:18px;font-weight:400"><input id=line type=checkbox style="width:17px;vertical-align:middle;margin:0 6px 0 0"> Time from the track finish line</label><table><thead><tr><th>Distance</th><th>Segment</th><th>Watch time</th></tr></thead><tbody id=targets></tbody></table><p id=note></p></section>
+<aside><h2>Off pace?</h2><p>Enter a reading from your watch to recalculate the rest of the race.</p>
+<div class=entries><label>Checkpoint<select id=point></select></label><label>Elapsed time<input id=actual placeholder="m:ss.s" maxlength=9></label></div>
+<div id=revision aria-live=polite></div><button id=adjust class=primary>Update remaining splits</button><button class=link id=undo style="margin-top:18px" hidden>Restore original plan</button></aside></div></section>
+<section id=timer hidden><div class=row><h2 id=timerTitle></h2><button id=erase>Reset timer</button></div><div class=face><span id=next></span><b id=elapsed>0:00.0</b><p id=delta></p><div class=row><button id=start>Start</button><button disabled id=mark>Split</button></div></div><p>Tap Split as the runner passes each listed distance. Timing continues if you switch tabs. Keep this page open.</p>
+<table><thead><tr><th>Distance</th><th>Segment</th><th>Elapsed</th><th>vs. plan</th></tr></thead><tbody id=times></tbody></table><div class=row><button id=backOne hidden>Undo last split</button><button id=exportSplits hidden>Save splits (.csv)</button></div></section>
+<section id=sim>
+<nav><h1>Race simulator</h1><div class=events id=events><button>400 m</button><button>800 m</button><button>1 mile</button><button>5 km</button></div></nav>
+<div class=layout><section class=stage id=stage><canvas id=track aria-label="400 metre track showing your pacing strategy and an even-paced runner"></canvas>
+<div class="top row"><div><span class=dot></span>Your pacing strategy<span class="dot white"></span>Even pace</div><select id=rate aria-label="Playback speed"><option value=1>1×</option><option value=5>5×</option><option selected value=10>10×</option><option value=25>25×</option><option value=50>50×</option></select></div>
+<div class=watch><span id=lap></span><b id=clock>0:00.0</b><small id=meters></small></div>
+<div class="row bottom"><span id=lead>At the start</span><button id=again>Restart</button></div></section>
+<section class=settings><div class=row><h2>Race settings</h2><div class=row><button class=reset id=openRun>Import run</button><button class=reset id=reset>Reset</button></div></div>
+<div id=runInfo hidden><b id=runDetail></b><p>Using elapsed pace for this distance. Steps and cadence are not estimated.</p><button class=reset id=clearRun>Use manual settings</button></div><div id=cadBox><div class=row><label for=cad>Cadence</label><output id=co></output></div><input type=range id=cad min=130 max=220 value=180></div>
+<div id=stepBox><div class=row><label for=step>Step length</label><output id=so></output></div><input type=range id=step min=70 max=230 value=172></div>
+<div><label for=plan>Pacing strategy</label><select class=strategy id=plan><option value=-1>Negative split</option><option value=0>Even pace</option><option value=1>Positive split</option></select><p id=desc></p></div>
+<button class=primary id=play></button></section></div>
+<section class=stats><div><small>Finish time</small><b id=finish></b></div><div><small>Avg. pace / mi</small><b id=pace></b></div><div><small>Avg. 400 m</small><b id=avg></b></div></section>
+<section id=workshop>
+<div class=row><h2>Can you save the race?</h2><span id=progress></span></div>
+<p>Five trackside decisions · about five minutes</p>
+<div class=practice>
+<section>
+<h3 id=problem></h3>
+<p id=situation></p>
+<label id=prompt for=decision></label>
+<div class=row><input type=range id=decision><output for=decision id=choice></output></div>
+<button id=tryIt class=primary>Test my pace</button>
+</section>
+<section>
+<h3 id=prediction>Projected finish</h3>
+<div class=barTrack><span id=projection></span><span id=goalMark></span></div>
+<p id=goalLabel></p>
+<p id=feedback role=status>Move the slider to compare the projected finish with the target line. Test your choice to see the math.</p>
+<div class=row><button class=reset id=prevLesson>Previous</button><button id=nextLesson>Next decision</button></div>
+</section>
+</div>
+</section>
+<section class=tradeoffs><h2>Where do you spend your time?</h2>
+<p id=lesson></p><div class=strategies id=strategies></div>
+<p class=hint>Longer bars mean more time spent on that half. The model holds finish time constant to isolate pacing. It can’t predict fatigue, hills, wind or how fast you’ll actually race.</p></section>
+<div class=row><h2>Split breakdown</h2><span class=hint id=unit></span></div><p id=insight></p><p id=result aria-live=polite></p>
+<table><thead><tr><th>Distance</th><th>Speed</th><th>Split</th><th>Elapsed</th></tr></thead><tbody id=rows></tbody></table>
+</section><footer><a href="./README.md">Source &amp; README</a><a style="color:inherit" href="./index.html" download="Splitline.html">Download offline copy</a><button onclick="document.getElementById('help').showModal()">Simulator math</button></footer></main>
+<dialog id=importer aria-labelledby=importTitle><div class=row><h2 id=importTitle>Use a real run</h2><button id=closeRun>Close</button></div>
+<p>Compare pacing strategies at the average speed of a previous run. Elapsed time includes stops.</p>
+<div id=account></div>
+<p id=importMessage role=status></p>
+<div id=runList></div>
+<hr>
+<h3>Import a GPX file</h3>
+<p>In Strava on the web, open your own activity and choose Export GPX from its menu. Choose a file with timestamps. Your route stays on this device.</p>
+<label class=file>Choose GPX<input type=file id=route accept=".gpx,application/gpx+xml"></label>
+<p id=fileStatus role=status></p><button class=primary id=applyRun hidden>Use this pace</button>
+</dialog>
+<dialog id=help><div class=row><h2>How it works</h2><button onclick="document.getElementById('help').close()" aria-label=Close style="font-size:26px">×</button></div><p>Choose a distance and set your average cadence and step length. Multiply steps per minute by metres per step to get metres per minute. A full stride takes two steps.</p><p>Try adding 10 steps per minute and watch the finish time. Then change only the strategy. Can you catch the white runner after a slower first half?</p><p>The model keeps total time fixed when you switch strategy. A negative split spends 52% of the time on the first half and 48% on the second. A positive split reverses that.</p><p>Each circuit represents 400 m. Both markers use the same distance scale. For a mile, the opening 9.344 m leads into four full laps. For 5 km, the opening 200 m leads into twelve full laps. Times are rounded independently.</p><p>This illustrates pacing math. It doesn’t model fatigue, wind or your physical limits.</p><button class=primary onclick="document.getElementById('help').close()">Got it</button></dialog>
+<script id=connection type="application/json">{"ready":false}</script>
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id),distances=[400,800,1609.344,5000],mile=distances[2],buttons=[...$('events').children],c=$('track'),ctx=c.getContext('2d'),base=document.createElement('canvas'),g=base.getContext('2d')
+let D,T,h,t=0,playing=false,last=0,index=2,W,H,K
+function time(s,f=1){
+ let n=Math.round(s*(f?10:1)),u=f?10:1
+ return Math.floor(n/(60*u))+':'+String(Math.floor(n/u)%60).padStart(2,'0')+(f?'.'+n%10:'')
+}
+const at=x=>T*(x<=.5?2*h*x:h+2*(1-h)*(x-.5))
+const position=q=>q<=h?q/(2*h):.5+(q-h)/(2*(1-h))
+let imported = null;
+let candidate = null;
+const importer = $('importer');
+const account = $('account');
+$('openRun').onclick = () => importer.showModal();
+$('closeRun').onclick = () => importer.close();
+$('clearRun').onclick = () => {imported = null; configure();};
+function describeRun(run) {
+  return (run.distance/1000).toFixed(2)+' km in '+time(run.seconds,0)+' · '+time(run.seconds*mile/run.distance,0)+' / mi';
+}
+function useRun(run){
+  imported=run;
+  importer.close();
+  configure();
+}
+function parseGPX(xml){
+  if (/<!DOCTYPE/i.test(xml)) throw Error('Unsupported XML format.');
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  if(doc.querySelector('parsererror'))throw Error('Choose a valid GPX file.');
+  let distance=0,start,end;
+  const rad=Math.PI/180;
+  for(const segment of doc.getElementsByTagNameNS('*','trkseg')){
+    let prev;
+    for(const point of segment.getElementsByTagNameNS('*','trkpt')){
+      const lat=parseFloat(point.getAttribute('lat')),lon=parseFloat(point.getAttribute('lon'));
+      const stamp=Date.parse(point.getElementsByTagNameNS('*','time')[0]?.textContent);
+      if(!(Math.abs(lat)<=90 && Math.abs(lon)<=180 && Number.isFinite(stamp)) || stamp<end)throw Error('This track needs valid coordinates and timestamps in order.');
+      if(prev){
+        const h=Math.sin((lat-prev.lat)*rad/2)**2+Math.cos(lat*rad)*Math.cos(prev.lat*rad)*Math.sin((lon-prev.lon)*rad/2)**2;
+        distance+=12742000*Math.asin(Math.sqrt(Math.min(1,h)));
+      }
+      prev={lat,lon};start??=stamp;end=stamp;
+    }
+  }
+  const seconds=(end-start)/1000;
+  if(!(distance>0 && seconds>0))throw Error('No timed running track found. Use your activity export, not a route.');
+  return {distance,seconds};
+}
+$('route').onchange=async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  $('applyRun').hidden=true;candidate=null;
+  try{
+    if(file.size>12000000)throw Error('Choose a GPX file under 12 MB.');
+    candidate=parseGPX(await file.text());
+    $('fileStatus').textContent=describeRun(candidate)+' (GPS estimate)';
+    $('applyRun').hidden=false;
+  }catch(error){$('fileStatus').textContent=error.message;}
+  e.target.value='';
+};
+$('applyRun').onclick=()=>useRun(candidate);
+const boot=JSON.parse($('connection').textContent);
+if(location.protocol!=='file:' && boot.ready){
+  const link=document.createElement('a');
+  link.href='/api/strava/start';link.textContent='Connect with Strava';link.target='_top';
+  account.append(link);
+  $('importMessage').textContent='Read a list of recent runs once. Splitline does not save your Strava tokens or routes.';
+}else{
+  account.textContent='Direct Strava sync is unavailable. Use a GPX export below.';
+}
+if(boot.runs || boot.error){
+  history.replaceState(null,'','/');
+  $('importMessage').textContent=boot.error || (boot.runs.length?'Choose a run from Strava.':'No runs found in your last 50 accessible activities.');
+  for(const run of boot.runs||[]){
+    const button=document.createElement('button');
+    button.textContent=run.date+' · '+describeRun(run);
+    button.onclick=()=>useRun(run);
+    $('runList').append(button);
+  }
+  importer.showModal();
+}
+
+function element(tag, content, styleName) {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  if (styleName) node.className = styleName;
+  return node;
+}
+
+function halfBar(label, fraction) {
+  const bar = element('span', undefined, 'half');
+  const fill = element('em');
+  fill.style.width = (100 * fraction / 0.52) + '%';
+  bar.append(element('span', label), fill, element('span', time(T * fraction)));
+  return bar;
+}
+
+function compareStrategies() {
+  const gap = time(T * 0.04);
+  const choices = [
+    [-1, 'Negative split', 'A controlled start leaves room to pass runners late.',
+      'Start too slowly and you may lose the pack. Here the second half has to be ' + gap + ' faster than the first.'],
+    [0, 'Even pace', 'Consistent splits make it easy to spot a missed target on a flat track.',
+      'A headwind can make the same pace cost more effort. Matching the clock can also let a surge go unanswered.'],
+    [1, 'Positive split', 'A quick start can secure a position before the field crowds the inside lane.',
+      'Spend too much effort early and you risk fading. Here the second half takes ' + gap + ' longer.']
+  ];
+  $('lesson').textContent = 'Try finishing in ' + time(T) + ' three different ways. Select a strategy, then start the race to compare it with even pace.';
+  $('strategies').replaceChildren(...choices.map(([value, title, benefit, cost]) => {
+    const button = element('button', undefined, 'strategyRow');
+    const active = Number($('plan').value) === value;
+    button.setAttribute('aria-pressed', String(active));
+    const heading = element('span');
+    heading.append(element('b', title));
+    if (active) heading.append(element('small', 'Selected'));
+    const halves = element('span', undefined, 'bars');
+    halves.append(halfBar('First', .5 - .02 * value), halfBar('Last', .5 + .02 * value));
+    const explanation = element('span', benefit, 'compareBody');
+    explanation.append(element('span', cost));
+    button.append(heading, halves, explanation);
+    button.onclick = () => {
+      if (active) return;
+      $('plan').value = value;
+      configure();
+      $('play').focus({preventScroll:true});
+      $('stage').scrollIntoView({block:'start'});
+    };
+    return button;
+  }));
+}
+
+function configure(){
+ D=distances[index];buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ let a=+$('cad').value,l=+$('step').value/100
+ h=.5-.02*Number($('plan').value);T=imported ? D*imported.seconds/imported.distance : D*60/(a*l)
+ $('runInfo').hidden=!imported;
+ $('cadBox').hidden=$('stepBox').hidden=!!imported;
+ if(imported)$('runDetail').textContent=describeRun(imported);
+ $('step').setAttribute('aria-valuetext',l.toFixed(2)+' metres');$('cad').setAttribute('aria-valuetext',a+' steps per minute')
+ $('co').replaceChildren(a+' ',element('small','spm'));$('so').replaceChildren(l.toFixed(2)+' ',element('small','m'));
+ compareStrategies();
+ const gap=Math.abs(T*(h-.5));
+ const action=h>.5?'Start slower and speed up halfway.':h<.5?'Start faster and ease off halfway.':'Hold a steady speed for both halves.';
+ const comparison=h===.5?'The two markers stay level.':'At halfway, green is '+gap.toFixed(1)+' seconds '+(h>.5?'behind':'ahead of')+' white.';
+ $('desc').textContent=action+' '+comparison+' Both finish in '+time(T)+'.';
+ $('finish').textContent=time(T);$('pace').textContent=time(T*mile/D,0);$('avg').textContent=time(T*400/D)
+ $('insight').textContent='Green follows your strategy. White runs at a constant speed. Your first half takes '+time(T*h)+' and your second takes '+time(T*(1-h))+'. '+(imported?'This projects your imported average pace over the selected distance.':'Changing the strategy redistributes your time. Change cadence or step length to change your finish time.');
+ let delta=[100,200,400,1000][index],arr=[]
+ $('unit').textContent='Every '+delta+' m'
+ for(let i=0;i<D;i+=delta){
+ let j=Math.min(D,i+delta),end=at(j/D),dt=end-at(i/D)
+ arr.push([j,dt,end,(j-i)/dt])
+ }
+ let max=Math.max(...arr.map(r=>r[3]))
+ $('rows').replaceChildren(...arr.map(([j,dt,end,v])=>{
+   const row=element('tr');
+   row.insertCell().textContent=showDist(j);
+   const bar=element('div');
+   bar.style.width=(100*v/max)+'%';
+   bar.title=v.toFixed(2)+' m/s';
+   row.insertCell().append(bar);
+   row.insertCell().textContent=time(dt);
+   row.insertCell().textContent=time(end);
+   return row;
+ }));
+ restart()
+}
+function stadium(r){
+ g.beginPath();g.moveTo(-211,-r);g.lineTo(211,-r);g.arc(211,0,r,-Math.PI/2,Math.PI/2);g.lineTo(-211,r);g.arc(-211,0,r,Math.PI/2,Math.PI*1.5);g.closePath()
+}
+function field(){
+ if(!c.clientWidth)return
+ W=c.clientWidth;H=c.clientHeight;K=Math.min(W/1000,H/558)
+ let d=Math.min(devicePixelRatio||1,2)
+ c.width=base.width=W*d;c.height=base.height=H*d;g.setTransform(d*K,0,0,d*K,c.width/2,c.height/2)
+ g.fillStyle='#203d31';g.fillRect(-1500,-1500,3000,3000)
+ stadium(222);g.shadowColor='#051b16aa';g.shadowBlur=20;g.shadowOffsetY=6;g.fillStyle='#c6452d';g.fill();g.shadowColor='transparent'
+ for(let k=0;k<7;k++){stadium(216-12*k);g.strokeStyle=k%2?'#c7462e':'#d04b32';g.lineWidth=12;g.stroke()}
+ stadium(138);g.fillStyle='#296047';g.fill();g.save();g.clip()
+ for(let x=-390;x<390;x+=78){g.fillStyle='#ffffff08';g.fillRect(x,-150,39,300)}
+ g.lineWidth=1.3;g.strokeStyle='#ffffff42';g.strokeRect(-210,-109,420,218)
+ for(let side of [-1,1]){g.strokeRect(side*210,-55,-side*48,110);g.strokeRect(side*210,-26,-side*17,52);g.beginPath();g.arc(side*177,0,27,side===1?2.16:-.98,side===1?4.12:.98);g.stroke()}
+ g.restore()
+ for(let k=0;k<=7;k++){stadium(138+12*k);g.strokeStyle=k===0||k===7?'#fff6dc':'#ffe6d4cc';g.lineWidth=k===0||k===7?2.6:1.3;g.stroke()}
+ for(let side of [-1,1]){
+ g.save();g.rotate(side===1?0:Math.PI)
+ for(let j=0;j<7;j++){
+ g.fillStyle='#ffead7';g.font='bold 10px Arial';g.fillText(j+1,186,148+12*j)
+ g.save();g.translate(-211,0);g.rotate(j*.14);g.fillRect(0,-150-12*j,2,12);g.restore()
+ }
+ for(let x=-205;x<=210;x+=35){g.fillStyle='#fff9';g.fillRect(x,138,1.5,6);g.fillRect(x,216,1.5,6)}
+ g.fillStyle='#fffcea';g.fillRect(210,138,3,84);g.fillRect(-211,138,1.5,84);g.restore()
+ }
+ let img=g.getImageData(0,0,c.width,c.height),p=img.data
+ for(let i=0;i<p.length;i+=4){let n=(Math.random()-.5)*19;p[i]+=n;p[i+1]+=n;p[i+2]+=n}g.putImageData(img,0,0);draw()
+}
+function runner(x,r,color){
+ let radius=178,len=844+2*Math.PI*radius,s=((x%400+400)%400)/400*len,X,Y
+ if(s<Math.PI*radius){X=211+r*Math.sin(s/radius);Y=r*Math.cos(s/radius)}
+ else if((s-=Math.PI*radius)<422){X=211-s;Y=-r}
+ else if((s-=422)<Math.PI*radius){X=-211-r*Math.sin(s/radius);Y=-r*Math.cos(s/radius)}
+ else {X=-211+s-Math.PI*radius;Y=r}
+ ctx.save();ctx.translate(X,Y);ctx.shadowColor='#1119';ctx.shadowBlur=6;ctx.shadowOffsetY=3
+ ctx.beginPath();ctx.arc(0,0,Math.max(12,5.5/K),0,7);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#17251e';ctx.lineWidth=3;ctx.stroke();ctx.restore()
+}
+function draw(){
+ let q=t/T,x=position(q)*D,gap=x-D*q
+ ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(base,0,0)
+ let k=c.width/W*K;ctx.setTransform(k,0,0,k,c.width/2,c.height/2)
+ runner(q*D-D,198,'white');runner(x-D,158,'#dcff49')
+ $('clock').textContent=time(t);$('meters').textContent=Math.floor(x+1e-6).toLocaleString('en-US')+' / '+Math.round(D).toLocaleString('en-US')+' m'
+ $('lap').textContent=D%400 && x < D%400 ? 'Opening stretch' : 'Lap '+Math.min(Math.floor(D/400),1+Math.floor((x-D%400)/400))+' of '+Math.floor(D/400)
+ $('lead').textContent=t===0?'At the start':t>=T?'Finished together':Math.abs(gap)<.05?'Level':Math.abs(gap).toFixed(1)+' m '+(gap>0?'ahead':'behind')
+}
+function state(){$('play').textContent=playing?'Pause race':(t>=T?'Replay race':t?'Resume race':'Start race')}
+function restart(){t=0;playing=false;$('result').textContent='';state();if(W)draw()}
+let animation=0
+function frame(now){
+ if(playing){t=Math.min(T,t+Math.max(0,now-last)/1000*Number($('rate').value));draw()
+ if(t>=T){playing=false;state();$('result').textContent='Both finished in '+time(T)+'.'}}
+ last=now;if(playing)animation=requestAnimationFrame(frame)
+}
+$('play').onclick=()=>{if(t>=T)restart();playing=!playing;last=performance.now();cancelAnimationFrame(animation);if(playing)animation=requestAnimationFrame(frame);state()}
+$('again').onclick=restart
+buttons.forEach((b,i)=>b.onclick=()=>{index=i;configure()})
+for(let id of ['cad','step','plan'])$(id).oninput=configure
+$('reset').onclick=()=>{imported=null;$('cad').value=180;$('step').value=172;$('plan').value=-1;$('rate').value=10;configure()}
+document.onvisibilitychange=()=>{if(document.hidden){playing=false;state()}}
+configure();new ResizeObserver(field).observe($('stage'))
+
+let pd,goal,parts=[],baseTimes=[],schedule=[],record=[],running=false,offset=0,origin=0,valid=true
+const parseTime=v=>{let m=/^(\d{1,3}):([0-5]\d(?:\.\d)?)$/.exec(v.trim());return m?+m[1]*60+Number(m[2]):NaN}
+function showDist(x){return Math.abs(x-mile)<.0001?'1 mile':Number(x.toFixed(3))+' m'}
+const planName=()=>$('race').selectedOptions[0].text
+const storageKey='splitlinePlan1'
+try{let s=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(s) && [...$('race').options].some(o=>o.value===s[0]) && typeof s[1]==='string' && parseTime(s[1])>0 && ['1','0','-1'].includes(s[2])){$('race').value=s[0];$('goal').value=s[1];$('stylePlan').value=s[2]}}catch{}
+const LAP_METRES = 400;
+const HALF_TENTH = 0.05;
+function makePlan(){
+ let val=parseTime($('goal').value)
+ valid=val>0;$('err').textContent=valid?'':'Use minutes and seconds, like 5:12.'
+ $('goal').setAttribute('aria-invalid',!valid);document.querySelector('.sheet').hidden=!valid;$('summary').hidden=!valid
+ if(!valid)return
+ pd=+$('race').value;goal=val;let slope=+$('stylePlan').value*.02
+ try{localStorage.setItem(storageKey,JSON.stringify([pd,$('goal').value,$('stylePlan').value]))}catch{}
+ parts=[];let inc=pd<=400?100:pd<=800?200:400
+ $('lineLabel').hidden=pd%400===0
+ let lineMode=$('line').checked&&pd%400!==0
+ let first=lineMode?pd%400:inc
+ if(lineMode&&first<50)first+=400
+ for(let x=first;x<pd-.001;x+=inc)parts.push(x)
+ parts.push(pd)
+ baseTimes=parts.map(x=>goal*(x/pd+2*slope*Math.min(x/pd,1-x/pd)))
+ $('summary').textContent=time(goal*400/pd)+' per 400 m  ·  '+time(goal*1000/pd,0)+' / km'
+ $('note').textContent=(pd===mile?'The mile ends 9.344 m beyond 1600 m. ':'')+(lineMode?'Record each pass at the finish line. ':'')+'Watch time is cumulative. '+(slope?'The first half takes '+(slope>0?'52':'48')+'% of your goal time.':'Each metre takes the same time.')
+ $('point').replaceChildren(...parts.slice(0,-1).map((x,i)=>new Option(showDist(x),String(i))));
+ $('point').value=parts.indexOf(parts.filter(x=>x<=pd/2+10).pop()||parts[0]);$('actual').value='';restore();clearTimer()
+}
+function sheet(k=-1){
+ $('targets').replaceChildren(...parts.map((x,i)=>{
+   const row=element('tr');
+   row.classList.toggle('focus',i===k);
+   row.insertCell().textContent=showDist(x);
+   row.insertCell().textContent=i<=k?'—':time(schedule[i]-(schedule[i-1]||0));
+   row.insertCell().textContent=i<k?'—':time(schedule[i]);
+   return row;
+ }));
+}
+/** Return the even pace needed to finish, using a partial lap near the line. */
+function remainingPace(distance, seconds) {
+  if (!(distance > 0 && seconds > 0)) return '';
+  const interval = Math.min(distance, LAP_METRES);
+  return time(seconds * interval / distance) + ' per ' + showDist(interval);
+}
+
+function emphasis(text) {
+  const node = document.createElement('b');
+  node.textContent = text;
+  return node;
+}
+
+/** Read a checkpoint without keeping an old split after the plan changes. */
+function checkpoint() {
+  const index = Number($('point').value);
+  const distance = parts[index];
+  const seconds = parseTime($('actual').value);
+  const usable = Number.isFinite(seconds) && seconds > 0 && seconds < goal && distance < pd;
+  return {index, distance, seconds, usable};
+}
+
+function calculate() {
+  const {index, distance, seconds, usable} = checkpoint();
+  const output = $('revision');
+  $('adjust').disabled = !usable;
+  if (!usable) {
+    if ($('actual').value.trim()) {
+      output.textContent = 'Enter a positive watch time below your goal in m:ss or m:ss.s.';
+    } else {
+      output.replaceChildren('At ' + showDist(distance) + ', look for ', emphasis(time(baseTimes[index])), ' on your watch.');
+    }
+    return;
+  }
+  const gap = difference(seconds - baseTimes[index]);
+  const left = goal - seconds;
+  const metres = pd - distance;
+  output.replaceChildren(gap + '. You have ', emphasis(time(left)), ' left for ' + showDist(metres) + '. That averages ', emphasis(remainingPace(metres, left)), '.');
+}
+function restore(){schedule=baseTimes.slice();$('undo').hidden=true;sheet();calculate()}
+$('adjust').onclick = () => {
+  const {index, distance, seconds, usable} = checkpoint();
+  if (!usable) return;
+  schedule = parts.map((mark, i) => i < index ? baseTimes[i] :
+    seconds + (goal - seconds) * (mark - distance) / (pd - distance));
+  sheet(index);
+  $('undo').hidden = false;
+  $('targets').scrollIntoView({block:'nearest'});
+};
+$('undo').onclick=()=>{$('actual').value='';restore()}
+$('actual').oninput=restore;$('point').onchange=()=>{$('actual').value='';restore()}
+function change(e){if(record.length||running||offset){if(!confirm('Changing the race plan clears your timer and recorded splits. Continue?')){ if(e.target===$('line'))$('line').checked=!$('line').checked; $('race').value=pd;$('goal').value=time(goal);$('stylePlan').value=Math.sign(baseTimes[0]-goal*parts[0]/pd+0.00000001)*Number(Math.abs(baseTimes[0]-goal*parts[0]/pd)>.001);return}clearTimer()}makePlan()}
+$('line').onchange=change;$('goal').onchange=change;$('race').onchange=change;$('stylePlan').onchange=change
+const elapsed=()=>offset+(running?(performance.now()-origin)/1000:0)
+let tickId=0
+function tick() {
+  if (!running) return;
+  const display = time(elapsed());
+  if ($('elapsed').textContent !== display) $('elapsed').textContent = display;
+  tickId = requestAnimationFrame(tick);
+}
+
+/** Match the stopwatch resolution when comparing cumulative times. */
+function difference(seconds) {
+  if (Math.abs(seconds) < HALF_TENTH) return 'On pace';
+  return Math.abs(seconds).toFixed(1) + ' s ' + (seconds > 0 ? 'behind' : 'ahead');
+}
+
+function splitRow(value, i) {
+  const row = document.createElement('tr');
+  const segment = value - (record[i-1] || 0);
+  for (const label of [showDist(parts[i]), time(segment), time(value), difference(value - baseTimes[i])]) {
+    row.insertCell().textContent = label;
+  }
+  return row;
+}
+
+function refresh() {
+  const count = record.length;
+  const done = count === parts.length;
+  $('timerTitle').textContent = planName() + ' / ' + time(goal);
+  $('next').textContent = done ? 'Finished' : 'Next   ' + showDist(parts[count]) + ' / ' + time(baseTimes[count]);
+  $('elapsed').textContent = time(elapsed());
+  $('start').disabled = done;
+  $('start').textContent = done ? 'Finished' : running ? 'Pause' : offset ? 'Resume' : 'Start';
+  $('mark').disabled = !running || done;
+  $('mark').textContent = count >= parts.length - 1 ? 'Finish' : 'Split';
+  const lastIndex = count - 1;
+  let status = 'Timing against the original plan';
+  if (count) {
+    status = difference(record[lastIndex] - baseTimes[lastIndex]);
+    const needed = remainingPace(pd - parts[lastIndex], goal - record[lastIndex]);
+    if (needed) status += ' · ' + needed + ' remaining';
+  }
+  $('delta').textContent = status;
+  $('times').replaceChildren(...record.map(splitRow));
+  $('backOne').hidden = $('exportSplits').hidden = !count;
+}
+
+// Keep raw seconds numeric so a coach can compare workouts in a spreadsheet.
+$('exportSplits').onclick = () => {
+  const rows = ['Race (m),Goal (s),Distance (m),Segment (s),Elapsed (s),Target (s),Behind (s)'];
+  record.forEach((seconds, i) => {
+    rows.push([pd, goal, Number(parts[i].toFixed(3)), (seconds - (record[i-1] || 0)).toFixed(2),
+      seconds.toFixed(2), baseTimes[i].toFixed(2), (seconds - baseTimes[i]).toFixed(2)].join(','));
+  });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([rows.join('\r\n')], {type:'text/csv;charset=utf-8'}));
+  link.download = 'Splitline-' + pd + 'm-' + new Date().toISOString().slice(0,10) + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+function clearTimer(){cancelAnimationFrame(tickId);running=false;offset=0;record=[];refresh()}
+$('erase').onclick=()=>{if(!(elapsed()||record.length)||confirm('Clear the stopwatch and all recorded splits?'))clearTimer()}
+$('start').onclick=()=>{offset=elapsed();origin=performance.now();running=!running;cancelAnimationFrame(tickId);refresh();tick()}
+$('mark').onclick=()=>{record.push(elapsed());if(record.length===parts.length){offset=record.at(-1);running=false}refresh()}
+$('backOne').onclick=()=>{record.pop();refresh()}
+;[...$('tabs').children].forEach((btn,i)=>btn.onclick=()=>{
+ if(i===2&&!valid){$('tabs').children[1].click();$('goal').focus();return}
+
+ if(playing){playing=false;state()}
+ ['sim','planner','timer'].forEach((name,j)=>{$(name).hidden=j!==i;$('tabs').children[j].classList.toggle('active',j===i);if(j===i)btn.setAttribute('aria-current','page');else $('tabs').children[j].removeAttribute('aria-current')})
+ if(i===2)refresh()
+})
+makePlan()
+// The first two drills use fixed-length segments. Later ones change the variable.
+const drills = [
+  {name:'Find your rhythm', story:'You want 5:12 for 1600 m. There are four equal laps. Pick the one lap time you could repeat to hit the goal.',label:'Seconds per 400 m', unit:'s',min:66,max:90,start:83,goal:312,answer:78, project:v=>4*v,reason:'312 seconds divided by four laps gives 78 seconds per lap. A mile adds 9.344 m, so these exact splits would take a little longer for a mile.'},
+  {name:'Recover a slow opening',story:'Your watch reads 2:40 at 800 m. Your 1600 m target is still 5:12. What even lap time would bring you home on target?',label:'Seconds per remaining lap',unit:'s',min:66,max:85,start:78,goal:312,answer:76,project:v=>160+2*v,reason:'You have 152 seconds left for two laps. The four seconds lost in the opening half can be spread over both laps. The model cannot tell you whether that effort is sustainable.'},
+  {name:'Decide when to move',story:'In an 800 m race you plan to close in 68 seconds. Choose an opening lap for a 2:20 finish. Compare your opening time with a 70-second even lap.',label:'Opening 400 m',unit:'s',min:60,max:80,start:68,goal:140,answer:72,project:v=>v+68,reason:'72 then 68 gives a negative split. You reach halfway two seconds behind even pace. Reversing those laps puts you two seconds ahead but leaves less room for a late surge.'},
+  {name:'Change just one variable',story:'Hold each step at 1.60 metres. What cadence covers 1600 m in 6:15? Watch what happens to the time as cadence goes up.',label:'Steps per minute',unit:'spm',min:140,max:205,start:180,goal:375,answer:160,project:v=>60000/v,reason:'At 160 steps per minute, each 1.60 m long, you cover 256 m per minute. Dividing 1600 by 256 gives 6.25 minutes. This is a math exercise, not a target cadence for every runner.'},
+  {name:'Call the final kilometre',story:'At 4 km your watch reads 16:08. Your 5 km goal is 20:00. Pick a pace per 400 m for the final kilometre. Remember the last 200 m.',label:'Seconds per 400 m',unit:'s',min:84,max:104,step:0.2,start:96,goal:1200,answer:92.8,project:v=>968+2.5*v,reason:'There are 232 seconds left for 2½ laps. Two 92.8-second laps and 46.4 seconds for the last 200 m add up to 3:52. Use Race plan to try this with your own checkpoint.'}
+];
+let round = 0;
+const solved = new Set();
+const dial = $('decision');
+function projectFinish(){
+  const drill = drills[round];
+  const value = Number(dial.value);
+  const seconds = drill.project(value);
+  $('choice').textContent = value+' '+drill.unit;
+  $('prediction').textContent = 'Projected finish '+time(seconds);
+  const scale = 96/Math.max(drill.goal,drill.project(drill.min),drill.project(drill.max));
+  $('projection').style.width = seconds*scale+'%';
+  $('goalMark').style.left = drill.goal*scale+'%';
+  $('goalLabel').textContent = 'Target '+time(drill.goal)+' · '+difference(seconds-drill.goal);
+  $('feedback').textContent = 'Try two different settings. Which one puts the bar closer to the target line?';
+}
+function openDrill(){
+  const d=drills[round];
+  $('progress').textContent=(round+1)+' of '+drills.length;
+  $('problem').textContent=d.name;
+  $('situation').textContent=d.story;
+  $('prompt').textContent=d.label;
+  dial.min=d.min;dial.max=d.max;dial.step=d.step||1;dial.value=d.start;
+  $('prevLesson').disabled=round===0;
+  $('nextLesson').textContent=round===drills.length-1?'Review results':'Next decision';
+  projectFinish();
+}
+dial.oninput=projectFinish;
+$('tryIt').onclick=()=>{
+  const d=drills[round];
+  const gap=d.project(Number(dial.value))-d.goal;
+  if(Math.abs(gap)<.05)solved.add(round);
+  const correct=Math.abs(gap)<.05;
+  const increase=Number(dial.value)<d.answer;
+  $('feedback').textContent=correct?'On target. '+d.reason:
+    'You finish '+Math.abs(gap).toFixed(1)+' seconds '+(gap>0?'late. ':'early. ')+(increase?'Increase':'Decrease')+' the slider value and test again. '+d.reason;
+};
+$('prevLesson').onclick=()=>{if(round>0){round--;openDrill();}};
+$('nextLesson').onclick=()=>{
+  if(round<drills.length-1){round++;openDrill();return;}
+  if($('nextLesson').textContent==='Start over'){round=0;solved.clear();openDrill();return;}
+  $('feedback').textContent='You hit '+solved.size+' of 5 targets. '+(solved.size===5?'Now try calling splits for a teammate with the Timer.':'Revisit any decision with Previous, or start again.');
+  $('nextLesson').textContent='Start over';
+};
+openDrill();
+
+})();
+</script></html>
